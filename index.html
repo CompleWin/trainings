@@ -18,6 +18,7 @@
   --hard:#A1A9AF; --medium:#D49C00; --soft:#C8202A; --inter:#1C8448;
   --chip:#E7EAE5;
   --board:#111315; --board-ink:#F4F4F0; --board-dim:#8E969C;
+  --board-well:#1A1E22; --board-line:#2B3137;
   --b-run:#F6C431; --b-walk:#F4F4F0; --b-fast:#FF4C52; --b-warm:#45C677;
   --lamp-housing:#040505; --lamp-off:#2C1618; --lamp-on:#FF2E2E; --lamp-glow:rgba(255,46,46,.6); --lamp-ring:rgba(0,0,0,.55);
   --flag-a:#F4F4F0; --flag-b:#111315;
@@ -31,7 +32,7 @@
     --accent:#E0333B; --accent-ink:#FFFFFF; --focus:#62A6FF; --ok:#3FBF72;
     --hard:#E4E7E8; --medium:#F2C230; --soft:#FF4C52; --inter:#3FBF72;
     --chip:#22272B;
-    --board:#08090A; --flag-b:#08090A;
+    --board:#08090A; --board-well:#111417; --board-line:#23282D; --flag-b:#08090A;
     color-scheme:dark;
   }
 }
@@ -40,7 +41,7 @@
   --accent:#E0333B; --accent-ink:#FFFFFF; --focus:#62A6FF; --ok:#3FBF72;
   --hard:#E4E7E8; --medium:#F2C230; --soft:#FF4C52; --inter:#3FBF72;
   --chip:#22272B;
-  --board:#08090A; --flag-b:#08090A;
+  --board:#08090A; --board-well:#111417; --board-line:#23282D; --flag-b:#08090A;
   color-scheme:dark;
 }
 
@@ -196,6 +197,21 @@ select:disabled{ opacity:.6; }
 .b-work{ margin:0; font:800 clamp(1.75rem, 7vw, 2.8rem)/1.1 var(--f-data); color:var(--board-ink); }
 .board[data-state="paused"] .b-time{ opacity:.5; }
 .b-sub{ margin:0; color:var(--board-ink); opacity:.86; }
+.b-math{ display:grid; gap:6px; padding:11px 14px 12px; border:1px solid var(--board-line); border-radius:14px; background:var(--board-well); }
+.board[data-state="paused"] .b-math{ opacity:.5; }
+.b-math-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.b-math-meta{ font:600 .78rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--board-dim); font-variant-numeric:tabular-nums; }
+.b-math-expr{ display:flex; align-items:center; gap:.22em; height:1.15em;
+  font:800 clamp(2.15rem, 9.5vw, 3.3rem)/1.05 var(--f-data); font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--board-ink); }
+.b-math[data-phase="reveal"] .b-math-q{ color:var(--board-dim); }
+.b-math-a{ color:var(--b-warm); }
+.b-math[data-phase="wait"] .b-math-q,
+.b-math[data-phase="gap"] .b-math-q,
+.b-math[data-phase="hold"] .b-math-q{ font-size:.55em; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--board-dim); }
+.b-math[data-phase="hold"] .b-math-q{ color:var(--phase); }
+.b-math-bar{ height:4px; border-radius:999px; background:var(--board-line); overflow:hidden; }
+.b-math-fill{ display:block; width:0; height:100%; background:var(--phase); border-radius:inherit; }
+.b-math[data-phase="reveal"] .b-math-fill{ background:var(--b-warm); }
 .b-next{ margin:0; font:600 1.08rem/1.25 var(--f-data); letter-spacing:.02em; }
 .b-label{ margin-right:6px; font:600 .78rem/1 var(--f-data); letter-spacing:.12em; text-transform:uppercase; color:var(--board-dim); }
 .b-track{ position:relative; margin-top:6px; }
@@ -209,11 +225,18 @@ select:disabled{ opacity:.6; }
 .controls:has(#btnSkip[hidden]) .primary{ grid-column:auto; }
 #timerNote{ margin-top:12px; min-height:2.6em; }
 .opts{ display:grid; gap:8px; margin:12px 0 0; padding:0; border:0; }
-.opt-row{ display:flex; flex-wrap:wrap; gap:8px 10px; }
+.opt-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 .opt{ display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid var(--line); border-radius:999px;
   background:var(--surface); font-weight:500; cursor:pointer; }
 .opt input{ width:18px; height:18px; margin:0; accent-color:var(--ink); }
 .opt:has(input:disabled){ opacity:.5; cursor:not-allowed; }
+.pace-seg{ display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--surface); }
+.pace-opt{ position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 12px; border-radius:999px;
+  font:600 .92rem/1 var(--f-data); letter-spacing:.03em; color:var(--muted); cursor:pointer; font-variant-numeric:tabular-nums; }
+.pace-opt:hover{ color:var(--ink); }
+.pace-opt:has(input:checked){ background:var(--ink); color:var(--bg); }
+.pace-opt:has(input:focus-visible){ outline:2px solid var(--focus); outline-offset:2px; }
+.pace-opt:has(input:disabled){ opacity:.45; cursor:not-allowed; }
 .timer-tips{ display:grid; gap:6px; margin-top:12px; }
 
 /* exercise blocks */
@@ -508,6 +531,17 @@ select:disabled{ opacity:.6; }
         <div class="b-time" id="bTime" aria-hidden="true">5:00</div>
         <p class="b-work" id="bWork" hidden></p>
         <p class="b-sub" id="bSub">Быстрый шаг, около 5,5–6 км/ч</p>
+        <div class="b-math" id="bMath" data-phase="wait" hidden>
+          <div class="b-math-head">
+            <span class="b-label">Счёт в уме</span>
+            <span class="b-math-meta" id="bMathMeta"></span>
+          </div>
+          <div class="b-math-expr">
+            <span class="b-math-q" id="bMathQ"></span>
+            <span class="b-math-a" id="bMathA" hidden></span>
+          </div>
+          <div class="b-math-bar" aria-hidden="true"><span class="b-math-fill" id="bMathFill"></span></div>
+        </div>
         <p class="b-next"><span class="b-label">Дальше</span><span id="bNext">Бег 1:00</span></p>
         <div class="b-track" id="bTrack"><div class="b-marker" id="bMarker"></div></div>
         <div class="b-totals">
@@ -531,6 +565,18 @@ select:disabled{ opacity:.6; }
           <label class="opt"><input type="checkbox" id="optVoice"> Голос</label>
           <label class="opt"><input type="checkbox" id="optVibe"> Вибрация</label>
         </div>
+      </fieldset>
+      <fieldset class="opts">
+        <legend class="label">Счёт в уме</legend>
+        <div class="opt-row">
+          <label class="opt"><input type="checkbox" id="optMath"> Задачи на табло</label>
+          <div class="pace-seg" id="mathPaceGroup" role="radiogroup" aria-label="Темп задач">
+            <label class="pace-opt"><input class="sr-only" type="radio" name="math-pace" value="easy">8 с</label>
+            <label class="pace-opt"><input class="sr-only" type="radio" name="math-pace" value="mid">6 с</label>
+            <label class="pace-opt"><input class="sr-only" type="radio" name="math-pace" value="race">4 с</label>
+          </div>
+        </div>
+        <p class="note small" id="mathTip"></p>
       </fieldset>
       <div class="timer-tips">
         <p class="note small" id="voiceNote" hidden>Русского голоса в этом браузере нет, останутся звуковые сигналы.</p>
@@ -754,6 +800,7 @@ select:disabled{ opacity:.6; }
     farmer: {
       label: 'Удержание фермера',
       weight: '8 кг',
+      math: true,
       hint: 'Держи по гантели вдоль корпуса. Стой прямо и дыши ровно.',
       link: 'https://www.youtube.com/watch?v=h3I-fD7RYgE',
       steps: [
@@ -765,6 +812,7 @@ select:disabled{ opacity:.6; }
     suitcase: {
       label: 'Асимметричное удержание',
       weight: '8 кг',
+      math: true,
       hint: 'Держи гантель у бедра. Выполни удержание на обе руки, сохраняя корпус ровным.',
       link: 'https://www.youtube.com/watch?v=eAdujYvZaCE',
       steps: [
@@ -776,6 +824,7 @@ select:disabled{ opacity:.6; }
     steering: {
       label: 'Имитация вращения руля',
       weight: '1–2 кг',
+      math: true,
       hint: 'Держи лёгкий диск или гантель перед грудью. Плавно поворачивай вес, как руль.',
       link: 'https://www.youtube.com/watch?v=R7hrdx0djdM',
       steps: [
@@ -846,7 +895,8 @@ select:disabled{ opacity:.6; }
           label: move.label,
           lap: 'Подход ' + n + ' из ' + sets,
           dose: item.dose + ' · ' + move.weight,
-          hint: move.hint
+          hint: move.hint,
+          math: !!move.math
         };
         steps.push(step);
         segs.push(step, seg('rest', item.rest));
@@ -858,7 +908,7 @@ select:disabled{ opacity:.6; }
   // ---------- PROGRAM END ----------
 
   // ---------- state & storage ----------
-  var S = { done: {}, prefs: { sound: true, voice: true, vibe: true, strengthIntro: true }, sel: null, updatedAt: 0, dirty: false };
+  var S = { done: {}, prefs: { sound: true, voice: true, vibe: true, strengthIntro: true, math: true, mathPace: 'mid' }, sel: null, updatedAt: 0, dirty: false };
   var RUN_PROGRESS = { state: S, keys: BYKEY, store: 'pilotprep.v1', file: 'pilot-training-progress.json',
                        doc: 'progress', note: 'syncNote' };
   // Keep the new marks writable independently of clients that only know the run plan.
@@ -890,7 +940,12 @@ select:disabled{ opacity:.6; }
         state.dirty = !!d.dirty;
         if (progress === RUN_PROGRESS) {
           if (d.prefs && typeof d.prefs === 'object') {
-            Object.keys(S.prefs).forEach(function (k) { if (typeof d.prefs[k] === 'boolean') S.prefs[k] = d.prefs[k]; });
+            Object.keys(S.prefs).forEach(function (k) {
+              if (typeof S.prefs[k] === 'boolean' && typeof d.prefs[k] === 'boolean') S.prefs[k] = d.prefs[k];
+            });
+            if (typeof d.prefs.mathPace === 'string' && Object.prototype.hasOwnProperty.call(MATH_PACES, d.prefs.mathPace)) {
+              S.prefs.mathPace = d.prefs.mathPace;
+            }
           }
           if (d.sel && Object.prototype.hasOwnProperty.call(BYKEY, d.sel)) S.sel = d.sel;
         }
@@ -1295,7 +1350,7 @@ select:disabled{ opacity:.6; }
     return h('li', null,
       h('div', { class: 'ex-head' },
         h('h4', null, move.label), h('span', { class: 'dose' }, sets + ' × ' + item.dose)),
-      h('p', { class: 'note small' }, move.weight + ' · отдых ' + item.rest + ' с'),
+      h('p', { class: 'note small' }, move.weight + ' · отдых ' + item.rest + ' с' + (move.math ? ' · счёт в уме' : '')),
       h('p', null, move.hint),
       h('div', { class: 'ex-tools' }, button,
         h('a', { class: 'vlink', href: move.link, target: '_blank', rel: 'noopener',
@@ -1436,6 +1491,179 @@ select:disabled{ opacity:.6; }
   }
   function releaseWake() { var w = wakeLock; wakeLock = null; if (w) { try { w.release(); } catch (e) {} } }
 
+  // ---------- mental math drill ----------
+  var MATH_PACES = {
+    easy: { ask: 8, show: 2.5, gap: 3.5, tip: '8 с на пример, числа попроще. На беге, шаге и в статике (фермер, чемодан, руль); пауза за 5 с до смены отрезка.' },
+    mid:  { ask: 6, show: 2.5, gap: 3,   tip: '6 с на пример, двузначные с переносом. На беге, шаге и в статике (фермер, чемодан, руль); пауза за 5 с до смены отрезка.' },
+    race: { ask: 4, show: 2,   gap: 2,   tip: '4 с на пример, сложные двузначные в гоночном темпе. На беге, шаге и в статике; пауза за 5 с до смены отрезка.' }
+  };
+  var MATH_RUN_TYPES = { warm: true, run: true, walk: true };
+  var MATH_LEAD = 3;   // seconds to settle into a new segment or hold before the first problem
+  var MATH_BUFFER = 5; // seconds before a running segment change where math stays quiet
+  var M = { active: false, segId: null, phase: 'wait', phaseStart: 0, pausedAt: 0, prob: null, prevQ: '',
+            askMs: 6000, showMs: 2500, gapMs: 3000, shown: 0, iv: null };
+
+  function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  function makeMathProblem(paceKey, prevQ) {
+    for (var attempt = 0; attempt < 40; attempt++) {
+      var sub = Math.random() < 0.5;
+      var needCarry = paceKey === 'race' ? true : paceKey === 'mid' ? Math.random() < 0.75 : Math.random() < 0.45;
+      var a, b, ans, q;
+      if (!sub) {
+        if (paceKey === 'easy') { a = randInt(12, 58); b = randInt(12, 48); }
+        else if (paceKey === 'mid') { a = randInt(14, 86); b = randInt(13, 79); }
+        else { a = randInt(18, 96); b = randInt(17, 89); }
+        if (a === b || a % 10 === 0 || b % 10 === 0) continue;
+        if (needCarry !== ((a % 10) + (b % 10) >= 10)) continue;
+        ans = a + b;
+        if (paceKey === 'easy' && ans > 99) continue;
+        q = a + ' + ' + b;
+      } else {
+        if (paceKey === 'easy') { a = randInt(32, 85); b = randInt(12, a - 12); }
+        else if (paceKey === 'mid') { a = randInt(34, 96); b = randInt(13, a - 13); }
+        else { a = randInt(41, 98); b = randInt(17, a - 14); }
+        if (a % 10 === 0 || b % 10 === 0) continue;
+        if (needCarry !== ((a % 10) < (b % 10))) continue;
+        ans = a - b;
+        if (ans < 12) continue;
+        q = a + ' \u2212 ' + b;
+      }
+      if (q === prevQ) continue;
+      return { q: q, a: String(ans) };
+    }
+    return { q: '47 + 38', a: '85' };
+  }
+  function mathPace() { return MATH_PACES[S.prefs.mathPace] || MATH_PACES.mid; }
+  function mathStopLoop() { clearInterval(M.iv); M.iv = null; }
+  function mathStop() {
+    mathStopLoop();
+    M.active = false; M.segId = null; M.pausedAt = 0; M.prob = null;
+    $('#bMath').hidden = true;
+  }
+  function mathReset(clearCount) {
+    mathStop();
+    if (clearCount) { M.shown = 0; M.prevQ = ''; }
+  }
+  function mathPause(at) {
+    if (M.active && !M.pausedAt) M.pausedAt = at;
+    mathStopLoop();
+  }
+  function mathResume() {
+    if (M.active && M.pausedAt) {
+      M.phaseStart += Date.now() - M.pausedAt;
+      M.pausedAt = 0;
+    }
+  }
+  function mathContext() {
+    if (!S.prefs.math || !T.s || T.idx < 0) return null;
+    if (!T.s.strength) {
+      if (T.state !== 'running' && T.state !== 'paused') return null;
+      var x = T.s.segs[T.idx];
+      if (!x || !MATH_RUN_TYPES[x.t]) return null;
+      return {
+        segId: 'run-' + T.idx,
+        paused: T.state === 'paused',
+        rem: Math.max(0, T.s.ends[T.idx] - elapsed()),
+        bounded: true
+      };
+    }
+    if (T.state !== 'exercise') return null;
+    var step = T.s.segs[T.idx];
+    if (!step || !step.math) return null;
+    return { segId: 'str-' + T.idx, paused: false, rem: Infinity, bounded: false };
+  }
+  function mathCanStart(ctx, pace) {
+    return !ctx.bounded || ctx.rem >= MATH_BUFFER + pace.ask + pace.show;
+  }
+  function mathSpawn(now, pace) {
+    M.prob = makeMathProblem(S.prefs.mathPace, M.prevQ);
+    M.prevQ = M.prob.q;
+    M.phase = 'ask';
+    M.phaseStart = now;
+    M.askMs = pace.ask * 1000;
+    M.showMs = pace.show * 1000;
+    M.gapMs = pace.gap * 1000;
+    M.shown++;
+  }
+  function mathTick() {
+    var ctx = mathContext();
+    if (!ctx) { mathStop(); return; }
+    var now = ctx.paused ? (M.pausedAt || T.pausedAt || Date.now()) : Date.now();
+    if (!M.active || M.segId !== ctx.segId) {
+      M.active = true; M.segId = ctx.segId; M.prob = null;
+      M.phase = 'wait'; M.phaseStart = now;
+      M.pausedAt = ctx.paused ? now : 0;
+    }
+    if (!ctx.paused) {
+      var pace = mathPace(), dt = now - M.phaseStart;
+      if (ctx.bounded && ctx.rem <= MATH_BUFFER) {
+        M.phase = 'hold'; M.prob = null;
+      } else if (M.phase === 'wait') {
+        if (!mathCanStart(ctx, pace)) { M.phase = 'hold'; M.prob = null; }
+        else if (dt >= MATH_LEAD * 1000) mathSpawn(now, pace);
+      } else if (M.phase === 'ask') {
+        if (dt >= M.askMs + M.showMs + M.gapMs) {
+          if (mathCanStart(ctx, pace)) mathSpawn(now, pace); else { M.phase = 'hold'; M.prob = null; }
+        } else if (dt >= M.askMs + M.showMs) {
+          M.phase = 'gap'; M.phaseStart = now - (dt - M.askMs - M.showMs);
+        } else if (dt >= M.askMs) {
+          M.phase = 'reveal'; M.phaseStart = now - (dt - M.askMs);
+        }
+      } else if (M.phase === 'reveal') {
+        if (dt >= M.showMs + M.gapMs) {
+          if (mathCanStart(ctx, pace)) mathSpawn(now, pace); else { M.phase = 'hold'; M.prob = null; }
+        } else if (dt >= M.showMs) {
+          M.phase = 'gap'; M.phaseStart = now - (dt - M.showMs);
+        }
+      } else if (M.phase === 'gap') {
+        if (!mathCanStart(ctx, pace)) { M.phase = 'hold'; M.prob = null; }
+        else if (dt >= M.gapMs) mathSpawn(now, pace);
+      } else if (M.phase === 'hold') {
+        if (mathCanStart(ctx, pace)) mathSpawn(now, pace);
+      }
+      if (!M.iv) M.iv = setInterval(mathTick, 100);
+    } else {
+      mathStopLoop();
+    }
+    var box = $('#bMath'), pct = 0;
+    box.hidden = false;
+    box.dataset.phase = M.phase;
+    if (M.phase === 'ask' && M.prob) {
+      setText('bMathMeta', 'Задача ' + M.shown);
+      setText('bMathQ', M.prob.q);
+      $('#bMathA').hidden = true;
+      pct = Math.max(0, Math.min(100, (1 - (now - M.phaseStart) / M.askMs) * 100));
+    } else if (M.phase === 'reveal' && M.prob) {
+      setText('bMathMeta', 'Ответ · #' + M.shown);
+      setText('bMathQ', M.prob.q);
+      setText('bMathA', '= ' + M.prob.a);
+      $('#bMathA').hidden = false;
+      pct = Math.max(0, Math.min(100, (1 - (now - M.phaseStart) / M.showMs) * 100));
+    } else if (M.phase === 'gap') {
+      setText('bMathMeta', M.shown ? 'Задач: ' + M.shown : '');
+      setText('bMathQ', 'Пауза');
+      $('#bMathA').hidden = true;
+    } else if (M.phase === 'hold') {
+      setText('bMathMeta', 'Дорожка');
+      setText('bMathQ', 'Смена отрезка');
+      $('#bMathA').hidden = true;
+    } else {
+      setText('bMathMeta', T.s.strength ? 'Возьми вес' : 'Вход в темп');
+      setText('bMathQ', 'Готовься');
+      $('#bMathA').hidden = true;
+    }
+    $('#bMathFill').style.width = pct.toFixed(1) + '%';
+  }
+  function syncMathPrefs() {
+    var on = !!S.prefs.math;
+    $('#optMath').checked = on;
+    $$('input[name="math-pace"]').forEach(function (r) {
+      r.checked = r.value === S.prefs.mathPace;
+      r.disabled = !on;
+    });
+    setText('mathTip', on ? mathPace().tip : 'Включи, чтобы во время бега, шага и статических силовых на табло появлялись примеры для счёта в уме.');
+  }
+
   // ---------- timer ----------
   var T = { key: null, s: null, state: 'idle', t0: 0, pausedAt: 0, idx: -1, lastTick: null, halfIdx: -1, iv: null, lights: [] };
   function isActive() { return T.state === 'lights' || T.state === 'exercise' || T.state === 'running' || T.state === 'paused'; }
@@ -1493,7 +1721,7 @@ select:disabled{ opacity:.6; }
     var s = T.s, nk = nextKey();
     setText('bPhase', 'Финиш');
     setText('bLap', '');
-    setText('bSub', 'Тренировка засчитана и отмечена в плане.');
+    setText('bSub', M.shown > 0 ? 'Тренировка засчитана. Задач в уме: ' + M.shown + '.' : 'Тренировка засчитана и отмечена в плане.');
     if (s.strength) {
       $('#bTime').hidden = true;
       $('#bWork').hidden = true;
@@ -1519,6 +1747,7 @@ select:disabled{ opacity:.6; }
     if (!s && STRENGTH_BY_KEY[key]) s = strengthSession(STRENGTH_BY_KEY[key]);
     if (!s) return;
     T.key = key; T.s = s; T.state = 'idle'; T.idx = -1; T.lastTick = null; T.halfIdx = -1;
+    mathReset(true);
     if (!s.strength) {
       S.sel = key; saveLocal(); $('#sessionSelect').value = key;
     }
@@ -1565,12 +1794,13 @@ select:disabled{ opacity:.6; }
     clearInterval(T.iv); T.iv = null;
     var i = ++T.idx, x = T.s.segs[i];
     if (!x) { finish(); return; }
+    if (i === 0) mathReset(true);
     var rest = x.t === 'rest';
     T.state = rest ? 'running' : 'exercise';
     if (rest) T.t0 = Date.now();
     T.lastTick = null;
     setBoardState(T.state);
-    paintStrength(i); updateControls(); cue(i); requestWake();
+    paintStrength(i); updateControls(); cue(i); requestWake(); mathTick();
     if (rest) T.iv = setInterval(loop, 200);
   }
   function cueCountdown(remSec) {
@@ -1600,6 +1830,7 @@ select:disabled{ opacity:.6; }
       }
     }
     paint(e, i, rem);
+    mathTick();
   }
   function startLights() {
     if (!T.s) return;
@@ -1618,6 +1849,7 @@ select:disabled{ opacity:.6; }
   function go() {
     T.lights = [];
     T.t0 = Date.now(); T.state = 'running'; T.idx = -1; T.lastTick = null; T.halfIdx = -1;
+    mathReset(true);
     setBoardState('running'); updateControls();
     loop();
     clearInterval(T.iv); T.iv = setInterval(loop, 200);
@@ -1626,6 +1858,7 @@ select:disabled{ opacity:.6; }
     if (T.state !== 'running') return;
     T.pausedAt = Date.now(); T.state = 'paused';
     clearInterval(T.iv); T.iv = null;
+    mathPause(T.pausedAt);
     releaseWake(); hush();
     setBoardState('paused'); updateControls(); loop();
   }
@@ -1633,6 +1866,7 @@ select:disabled{ opacity:.6; }
     if (T.state !== 'paused') return;
     unlockAudio();
     T.t0 += Date.now() - T.pausedAt; T.state = 'running';
+    mathResume();
     requestWake(); setBoardState('running'); updateControls(); loop();
     if (T.state === 'running') { clearInterval(T.iv); T.iv = setInterval(loop, 200); }
   }
@@ -1645,6 +1879,7 @@ select:disabled{ opacity:.6; }
   }
   function finish() {
     clearInterval(T.iv); T.iv = null;
+    mathStop();
     T.state = 'done'; releaseWake();
     var s = T.s;
     if (!(s.strength ? STRENGTH_PROGRESS.state.done : S.done)[s.key]) toggleDone(s, true);
@@ -1660,7 +1895,7 @@ select:disabled{ opacity:.6; }
     var b = $('#btnReset'); b.textContent = 'Сбросить'; b.classList.remove('armed');
   }
   function doReset() {
-    clearInterval(T.iv); T.iv = null; clearLights(); releaseWake(); hush();
+    clearInterval(T.iv); T.iv = null; clearLights(); mathReset(true); releaseWake(); hush();
     T.state = 'idle'; T.idx = -1; T.lastTick = null; T.halfIdx = -1;
     paintIdle(); updateControls();
   }
@@ -1761,7 +1996,7 @@ select:disabled{ opacity:.6; }
     if (document.visibilityState !== 'visible') return;
     renderSlot();
     if (!inClaude && GH.token) ghSync(false);
-    if (T.state === 'running' || T.state === 'exercise') { loop(); if (isActive()) requestWake(); }
+    if (T.state === 'running' || T.state === 'exercise') { loop(); mathTick(); if (isActive()) requestWake(); }
   });
   if (!inClaude) {
     document.getElementById('ghForm').addEventListener('submit', function (e) {
@@ -1792,11 +2027,23 @@ select:disabled{ opacity:.6; }
       if (p[1] === 'sound' && el.checked) unlockAudio();
     });
   });
+  $('#optMath').addEventListener('change', function () {
+    S.prefs.math = this.checked; saveLocal();
+    syncMathPrefs(); mathTick();
+  });
+  $$('input[name="math-pace"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      if (!this.checked) return;
+      S.prefs.mathPace = this.value; saveLocal();
+      syncMathPrefs(); mathTick();
+    });
+  });
 
   // ---------- boot ----------
   loadLocal();
   initStrength();
   ['optSound', 'optVoice', 'optVibe'].forEach(function (id, k) { document.getElementById(id).checked = !!S.prefs[['sound', 'voice', 'vibe'][k]]; });
+  syncMathPrefs();
   if (!canVibe) { $('#optVibe').disabled = true; $('#optVibe').checked = false; $('#vibeNote').hidden = false; }
   renderAllProgress();
   loadSession(nextKey() || (S.sel && BYKEY[S.sel] ? S.sel : SESSIONS[SESSIONS.length - 1].key));
